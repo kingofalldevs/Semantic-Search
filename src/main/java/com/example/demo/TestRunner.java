@@ -16,6 +16,7 @@ public class TestRunner implements CommandLineRunner {
 
     @Override
     public void run(String... args){
+        documentService.saveSampleDocuments();
         documentService.searchDocuments(
                 "what is the capital of Japan?"
         );
