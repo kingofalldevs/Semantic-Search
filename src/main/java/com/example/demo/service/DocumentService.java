@@ -1,12 +1,10 @@
 package com.example.demo.service;
 
-import com.example.demo.service.DocumentService;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-
 
 @Service
 public class DocumentService {
@@ -15,15 +13,13 @@ public class DocumentService {
 
     public DocumentService(VectorStore vectorStore){
         this.vectorStore = vectorStore;
-
     }
 
     public void saveFistDocument(){
         String content = """
-                Spring Boot is a Java framework that simplifies
-                the development of production-ready applications.
-                It provides auto-configuration, dependency injection
-                and embedded servers.
+                PostgreSQL is a powerful relational database that supports
+                extensions like pgvector, enabling developers to store and
+                search high-dimensional vector embeddings.
                 """;
 
         Document document = new Document(content);
@@ -32,6 +28,17 @@ public class DocumentService {
         System.out.print("Document added to postgresql by pgvector successfully");
     }
 
+    public void searchDocuments(String query) {
 
+        List<Document> results =
+                vectorStore.similaritySearch(query);
+        System.out.println("query"+":"+query);
+
+        for (Document document : results) {
+            System.out.println("Content: " + document.getText());
+            System.out.println("Score: " + document.getScore());
+            System.out.println("--------------------");
+        }
+    }
 
 }

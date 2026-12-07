@@ -1,4 +1,5 @@
 package com.example.demo;
+
 import org.springframework.boot.CommandLineRunner;
 import com.example.demo.service.DocumentService;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,10 @@ public class TestRunner implements CommandLineRunner {
 
     @Override
     public void run(String... args){
-        documentService.saveFistDocument();
+        documentService.searchDocuments(
+                "what is the capital of Japan?"
+        );
     }
+
+
 }
