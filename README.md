@@ -118,7 +118,7 @@ Set in `src/main/resources/application.properties`, driven by environment variab
 |----------|-------------|---------|
 | `DB_URL` | JDBC URL for PostgreSQL | `jdbc:postgresql://localhost:5432/demo` |
 | `DB_USER` | Database username | `apple` |
-| `DB_PASSWORD` | Database password | *(empty)* |
+| `DB_PASSWORD` | Database password | *(required)* |
 | `GEMINI_API_KEY` | Google GenAI API key (embeddings) | *(required)* |
 | `DEEPSEEK_API_KEY` | DeepSeek API key (chat model) | *(required)* |
 | `APP_USER` | Spring Security username | `admin` |
