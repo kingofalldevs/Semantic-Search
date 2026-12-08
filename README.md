@@ -1,4 +1,4 @@
-# Spring RAG Example
+# RAG in Action: Ask a Question, Watch It Rank the Chunks
 
 This is a small, hands-on demo of **how Retrieval-Augmented Generation (RAG) actually works** using **embedding models** and **vector similarity search**.
 
@@ -21,12 +21,12 @@ You ask a question. The app turns that question into an **embedding vector**, co
 
 A deployed instance is running on Render:
 
-**https://spring-rag-example.onrender.com/api/rag/search?query=prince%20is%20cosine**
+<a href="https://spring-rag-example.onrender.com/api/rag/search?query=prince%20is%20cosine" target="_blank" rel="noopener noreferrer">https://spring-rag-example.onrender.com/api/rag/search?query=prince%20is%20cosine</a>
 
-Log in with HTTP Basic auth when prompted:
+Log in with HTTP Basic auth when prompted. Click to copy:
 
-- **Username:** `admin`
-- **Password:** `Localloco333`
+- **Username:** [`admin`](#) <button onclick="navigator.clipboard.writeText('admin');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1500);return false;">Copy</button>
+- **Password:** [`Localloco333`](#) <button onclick="navigator.clipboard.writeText('Localloco333');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1500);return false;">Copy</button>
 
 Change the `query` parameter to anything you like, e.g. `?query=what%20is%20the%20capital%20of%20Ghana`, and watch the results come back ranked by similarity score. The top result is the chunk the embedding model considered most relevant to your question.
 
