@@ -1,80 +1,127 @@
 # Spring RAG Example
 
-A Spring Boot application demonstrating a Retrieval-Augmented Generation (RAG) pipeline built with **Spring AI**, **PostgreSQL + pgvector**, and **Google GenAI** embeddings.
+This is a small, hands-on demo of **how Retrieval-Augmented Generation (RAG) actually works** using **embedding models** and **vector similarity search**.
 
-It seeds a small set of sample documents, stores their embeddings in a pgvector-backed vector store, and exposes a REST endpoint to run similarity search over them.
+You ask a question. The app turns that question into an **embedding vector**, compares it against the vectors of every document stored in the database, and returns the **10 most similar document chunks** ranked by **similarity score**. You can literally see why the top result is the top result.
 
-## Tech Stack
-
-- **Java 17** / **Spring Boot**
-- **Spring AI** — vector store abstraction and embedding model integration
-- **PostgreSQL + pgvector** — vector storage and similarity search
-- **Google GenAI** (`gemini-embedding-001`) — text embeddings (384 dimensions)
-- **DeepSeek** — chat model (configured, via Spring AI)
-- **Docker** — containerized deployment (Render-ready)
-
-## How It Works
-
-1. On startup, `TestRunner` seeds a list of sample documents (via `DocumentService.saveSampleDocuments()`).
-2. Each document is embedded by the Google GenAI embedding model and stored in the pgvector `vector_store_gemini` table.
-3. `GET /api/rag/search?query=...` embeds the query and returns the top-10 most similar documents with text, similarity score, and metadata.
-
-## Prerequisites
-
-- JDK 17
-- Maven (or use the included `./mvnw` wrapper)
-- A PostgreSQL database with the **pgvector** extension enabled
-- A Google GenAI API key (for embeddings)
-- A DeepSeek API key (for the chat model)
-
-## Configuration
-
-Settings live in `src/main/resources/application.properties` and are driven by environment variables:
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DB_URL` | JDBC URL for PostgreSQL | `jdbc:postgresql://localhost:5432/demo` |
-| `DB_USER` | Database username | `apple` |
-| `DB_PASSWORD` | Database password | *(empty)* |
-| `GEMINI_API_KEY` | Google GenAI API key for embeddings | *(required)* |
-| `DEEPSEEK_API_KEY` | DeepSeek API key for the chat model | *(required)* |
-| `APP_USER` | Spring Security username | `admin` |
-| `APP_PASSWORD` | Spring Security password | *(required)* |
-| `PORT` | HTTP server port | `8080` |
-
-Embedding and vector store dimensions are both set to **384**; the pgvector schema is auto-initialized on startup.
-
-## Running Locally
-
-Set the required environment variables, then:
-
-```bash
-./mvnw spring-boot:run
+```text
+"what is the capital of Ghana?"
+        │
+        ▼
+   embedding model  ──►  [0.12, -0.44, 0.73, ...]   (query vector)
+        │
+        ▼
+   compare with every document vector in pgvector
+        │
+        ▼
+   rank by cosine similarity  ──►  top 10 chunks + scores
 ```
 
-The app starts on `http://localhost:8080` (or `$PORT`).
+## What you're looking at
+
+- **Embedding** — a list of numbers that captures the *meaning* of a piece of text.
+- **Chunk** — a small piece of a document (in this demo, one sentence) that gets embedded individually. Long documents are split into chunks so each piece can be matched on its own.
+- **Vector store** — the database (PostgreSQL + `pgvector`) holding each chunk's vector.
+- **Similarity score** — how close the query vector is to a chunk vector; higher = more relevant.
+
+## The Demo in Action
+
+On startup the app seeds ~20 sample documents (sentences about Spring, Docker, Git, countries, cooking, etc.) into the vector store. Then every search ranks them against your query.
+
+### Example: ask about a country
+
+```bash
+curl -u admin:changeme "http://localhost:8080/api/rag/search?query=what+is+the+capital+of+Ghana"
+```
+
+```json
+[
+  { "text": "Accra is the capital city of Ghana and lies on the Atlantic coast.", "score": 0.91, "metadata": {} },
+  { "text": "Jollof rice is cooked in a seasoned tomato sauce and is popular in West Africa.", "score": 0.68, "metadata": {} },
+  { "text": "PostgreSQL is a powerful relational database that supports extensions like pgvector...", "score": 0.61, "metadata": {} },
+  ... 7 more, ranked by descending similarity
+]
+```
+
+Notice the ranking: the *Ghana/Accra* chunk wins by a wide margin, the *West Africa* dish comes next, and unrelated topics fall to the bottom. **No keyword matching** — the embedding model understands that "capital of Ghana" is about Accra.
+
+### Example: ask about a concept
+
+```bash
+curl -u admin:changeme "http://localhost:8080/api/rag/search?query=how+do+you+measure+how+similar+two+vectors+are"
+```
+
+The top result is the chunk about **cosine similarity**, even though the query never uses the word "cosine". That's semantic search at work.
+
+## How the code maps to the idea
+
+| Step | Where |
+|------|-------|
+| Seed documents | `DocumentService#saveSampleDocuments()` |
+| Embed + store | `vectorStore.add(documents)` (Spring AI → Google GenAI embeddings → pgvector) |
+| Embed query + rank | `DocumentService#searchDocuments()` with `topK(10)` |
+| Return scores | `RagController` (`GET /api/rag/search`) |
+
+The similarity score in the response comes straight from the vector store — it is the model's measure of how close each chunk is to your question.
 
 ## API
 
 ### Search
 
 ```http
-GET /api/rag/search?query=what is pgvector
+GET /api/rag/search?query={question}
 ```
 
-Example response:
+Returns up to **10** documents, ranked by similarity score (highest first):
 
 ```json
 [
-  {
-    "text": "PostgreSQL is a powerful relational database that supports extensions like pgvector...",
-    "score": 0.87,
-    "metadata": {}
-  }
+  { "text": "...", "score": 0.91, "metadata": {} }
 ]
 ```
 
-> Endpoints are protected by Spring Security (HTTP Basic) using `APP_USER` / `APP_PASSWORD`.
+Protected by Spring Security (HTTP Basic) using `APP_USER` / `APP_PASSWORD`.
+
+## Tech Stack
+
+- Java 17 / Spring Boot
+- Spring AI (vector store abstraction + embedding model)
+- PostgreSQL + pgvector
+- Google GenAI `gemini-embedding-001` embeddings (384 dimensions)
+- DeepSeek chat model (wired via Spring AI)
+- Docker (Render-ready)
+
+## Configuration
+
+Set in `src/main/resources/application.properties`, driven by environment variables:
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `DB_URL` | JDBC URL for PostgreSQL | `jdbc:postgresql://localhost:5432/demo` |
+| `DB_USER` | Database username | `apple` |
+| `DB_PASSWORD` | Database password | *(empty)* |
+| `GEMINI_API_KEY` | Google GenAI API key (embeddings) | *(required)* |
+| `DEEPSEEK_API_KEY` | DeepSeek API key (chat model) | *(required)* |
+| `APP_USER` | Spring Security username | `admin` |
+| `APP_PASSWORD` | Spring Security password | *(required)* |
+| `PORT` | HTTP server port | `8080` |
+
+Embeddings and the vector store both use **384 dimensions**; the pgvector schema (`vector_store_gemini`) is created on startup.
+
+## Running Locally
+
+```bash
+export DB_URL="jdbc:postgresql://localhost:5432/demo"
+export DB_USER="postgres"
+export DB_PASSWORD="secret"
+export GEMINI_API_KEY="..."
+export DEEPSEEK_API_KEY="..."
+export APP_PASSWORD="changeme"
+
+./mvnw spring-boot:run
+```
+
+Then open the search endpoint (see examples above), or just watch the seeded documents get ranked at startup.
 
 ## Running with Docker
 
@@ -92,9 +139,9 @@ docker run -p 8080:8080 \
 
 ## Deploying to Render
 
-1. Push this repository to GitHub.
-2. In Render, create a **Web Service** from the repo; Render detects the `Dockerfile` automatically.
-3. Add the environment variables listed above (at minimum `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `APP_PASSWORD`).
-4. Deploy. `PORT` is injected by Render and read automatically by the app.
+1. Push this repo to GitHub.
+2. Create a **Web Service** from the repo — Render detects the `Dockerfile` automatically.
+3. Add the environment variables above (at minimum `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `APP_PASSWORD`).
+4. Deploy. `PORT` is provided by Render and read automatically.
 
-> The target PostgreSQL instance must have the `pgvector` extension available.
+> The PostgreSQL instance must have the `pgvector` extension available.
