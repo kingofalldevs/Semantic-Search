@@ -111,13 +111,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
-			<artifactId>spring-ai-starter-model-transformers</artifactId>
-			<exclusions>
-				<exclusion>
-					<groupId>ai.djl.pytorch</groupId>
-					<artifactId>pytorch-engine</artifactId>
-				</exclusion>
-			</exclusions>
+			<artifactId>spring-ai-starter-model-google-genai-embedding</artifactId>
 		</dependency>
 
 		<!-- Use ONNX Runtime instead of PyTorch -->
