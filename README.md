@@ -1,4 +1,4 @@
-# RAG in Action: Ask a Question, Watch It Rank the Chunks
+# Watch semantic search rank chunks
 
 This is a small, hands-on demo of **how Retrieval-Augmented Generation (RAG) actually works** using **embedding models** and **vector similarity search**.
 
