@@ -23,10 +23,12 @@ A deployed instance is running on Render:
 
 <a href="https://spring-rag-example.onrender.com/api/rag/search?query=prince%20is%20cosine" target="_blank" rel="noopener noreferrer">https://spring-rag-example.onrender.com/api/rag/search?query=prince%20is%20cosine</a>
 
-Log in with HTTP Basic auth when prompted. Click to copy:
+Log in with HTTP Basic auth when prompted:
 
-- **Username:** [`admin`](#) <button onclick="navigator.clipboard.writeText('admin');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1500);return false;">Copy</button>
-- **Password:** [`Localloco333`](#) <button onclick="navigator.clipboard.writeText('Localloco333');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1500);return false;">Copy</button>
+- **Username:** `admin`
+- **Password:** `Localloco333`
+
+Tap the copy icon on either line to copy it to your clipboard.
 
 Change the `query` parameter to anything you like, e.g. `?query=what%20is%20the%20capital%20of%20Ghana`, and watch the results come back ranked by similarity score. The top result is the chunk the embedding model considered most relevant to your question.
 
@@ -39,6 +41,8 @@ Change the `query` parameter to anything you like, e.g. `?query=what%20is%20the%
 - **Vector store** — the database (PostgreSQL + `pgvector`) holding each chunk's vector.
 - **Similarity score** — how close the query vector is to a chunk vector; higher = more relevant.
 
+> **Even irrelevant questions return results.** The vector store always returns the *closest* chunks it can find — it has no built-in concept of "not relevant". If you ask something unrelated to any stored document (for example, "what is the weather on Mars?"), you will still get 10 chunks, but their similarity scores will be very low — close to zero. A high score means a strong match; a near-zero score means the question has little in common with anything in the database. This is an important thing to check when building RAG systems: always look at the scores, not just the returned text.
+
 ## The Demo in Action
 
 On startup the app seeds ~20 sample documents (sentences about Spring, Docker, Git, countries, cooking, etc.) into the vector store. Then every search ranks them against your query.
@@ -46,7 +50,7 @@ On startup the app seeds ~20 sample documents (sentences about Spring, Docker, G
 ### Example: ask about a country
 
 ```bash
-curl -u admin:changeme "http://localhost:8080/api/rag/search?query=what+is+the+capital+of+Ghana"
+curl -u admin:Localloco333 "https://spring-rag-example.onrender.com/api/rag/search?query=what+is+the+capital+of+Ghana"
 ```
 
 ```json
@@ -63,7 +67,7 @@ Notice the ranking: the *Ghana/Accra* chunk wins by a wide margin, the *West Afr
 ### Example: ask about a concept
 
 ```bash
-curl -u admin:changeme "http://localhost:8080/api/rag/search?query=how+do+you+measure+how+similar+two+vectors+are"
+curl -u admin:Localloco333 "https://spring-rag-example.onrender.com/api/rag/search?query=how+do+you+measure+how+similar+two+vectors+are"
 ```
 
 The top result is the chunk about **cosine similarity**, even though the query never uses the word "cosine". That's semantic search at work.
