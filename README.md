@@ -1,5 +1,10 @@
 # Watch semantic search rank chunks
 
+
+https://github.com/user-attachments/assets/049f58ba-81d5-4411-a9f5-ad0e5af2c7fd
+
+
+
 This is a small, hands-on demo of **how Retrieval-Augmented Generation (RAG) actually works** using **embedding models** and **vector similarity search**.
 
 You ask a question. The app turns that question into an **embedding vector**, compares it against the vectors of every document stored in the database, and returns the **10 most similar document chunks** ranked by **similarity score**. You can literally see why the top result is the top result.
